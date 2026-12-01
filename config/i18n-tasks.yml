@@ -1,0 +1,32 @@
+base_locale: en
+locales: [en]
+
+data:
+  read:
+    - config/locales/%{locale}.yml
+
+search:
+  paths:
+    - app/
+    - lib/
+  strict: false
+  scanners:
+    - - "::I18n::Tasks::Scanners::PatternMapper"
+      - only:
+          - "*.rb"
+          - "*.erb"
+        patterns:
+          - ['(?:\bCopy\.t|\boauth_t)\(\s*%{key}', 'recording_studio.oauth.%{key}']
+          - ['(?<![.\w])t\(\s*%{key}', 'recording_studio.oauth.%{key}']
+          - ['Copy\.t\(\s*"connect\.status\.#\{', 'recording_studio.oauth.connect.status.#{status}']
+          - ['Copy\.t\(\s*"outbound\.errors\.#\{', 'recording_studio.oauth.outbound.errors.#{error}']
+          - ['(?<![.\w])t\(\s*"roles\.#\{', 'recording_studio.oauth.roles.#{name}']
+          - ['(?<![.\w])t\(\s*"errors\.#\{', 'recording_studio.oauth.errors.#{copy}']
+          - ['(?<![.\w])t\(\s*"scopes\.#\{', 'recording_studio.oauth.scopes.#{name}']
+
+ignore_missing:
+  - 'recording_studio.oauth.connect.status.#*'
+  - 'recording_studio.oauth.outbound.errors.#*'
+  - 'recording_studio.oauth.roles.#*'
+  - 'recording_studio.oauth.errors.#*'
+  - 'recording_studio.oauth.scopes.#*'

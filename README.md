@@ -140,9 +140,9 @@ Connect and connected-apps copy lives under `recording_studio.oauth.*`. This gem
 
 Do not add [Recording Studio Internationalization](https://github.com/bowerbird-app/RecordingStudio_Internationalization) as a dependency of this gem. It is optional on the host. The dummy uses it to switch English and French.
 
-Arguments and host config that pass copy still win over locale defaults. Stored names stay data: client app names, descriptions, workspace titles, and other database content are not translated. Role labels look up `recording_studio.oauth.roles.<name>` and fall back to humanize. Human-readable scope descriptions look up `recording_studio.oauth.scopes.<name>` and fall back to the existing text.
+Arguments and host config that pass copy still win over locale defaults. Stored names stay data: client app names, descriptions, workspace titles, and other database content are not translated. Two display fallbacks do follow the locale. A blank app name shows `clients.connected_app`. The stored default `Self-registered app` shows `clients.self_registered_app`. Registration JSON still returns the stored English name. Role labels look up `recording_studio.oauth.roles.<name>` and fall back to humanize. Human-readable scope descriptions look up `recording_studio.oauth.scopes.<name>` and fall back to the existing text.
 
-Staff Registered-app admin screens stay English. OAuth protocol error codes and JSON `error` / `error_description` fields stay English. Dummy demo and docs pages stay English.
+HTML error pages look up `recording_studio.oauth.errors.<copy>` from the error's `copy` code. They do not match the English sentence. A public client's missing or non-S256 PKCE check still redirects, and that `error_description` follows the locale. Staff Registered-app admin screens stay English. OAuth protocol error codes stay English. Token and registration JSON `error` / `error_description` stay English, including RFC 6749 and RFC 7636 token responses. Dummy demo and docs pages stay English.
 
 ## Dummy
 

@@ -5,6 +5,8 @@ module RecordingStudioOauth
     module ConnectAuthorizeErrors
       extend ActiveSupport::Concern
 
+      RECONNECT_CODES = %i[access_gone role_changed].freeze
+
       private
 
       def render_selection_error
@@ -28,22 +30,21 @@ module RecordingStudioOauth
         Services::CreateOauthAuthorization.access_gone_message
       end
 
-      def reconnect_error?(error)
-        message = error.to_s
-        reconnect_messages.include?(message) || message.include?("exceed")
+      def reconnect_error?(result)
+        return true if reconnect_code?(result)
+
+        message = result.respond_to?(:error) ? result.error.to_s : result.to_s
+        message.include?("exceed")
       end
 
-      def reconnect_messages
-        [
-          Services::CreateOauthAuthorization.access_gone_message,
-          Services::CreateOauthAuthorization.role_changed_message,
-          Services::CreateOauthAuthorization::ACCESS_GONE_MESSAGE,
-          Services::CreateOauthAuthorization::ROLE_CHANGED_MESSAGE
-        ]
+      def reconnect_code?(result)
+        return false unless result.respond_to?(:errors)
+
+        Array(result.errors).map { |code| code.to_s.to_sym }.intersect?(RECONNECT_CODES)
       end
 
-      def render_oauth_error(code, description)
-        @oauth_error = { error: code, error_description: description }
+      def render_oauth_error(code, description, copy: nil)
+        @oauth_error = { error: code, error_description: description, copy: copy }.compact
         render :error, status: OauthErrorMapper.status_for(@oauth_error)
       end
     end

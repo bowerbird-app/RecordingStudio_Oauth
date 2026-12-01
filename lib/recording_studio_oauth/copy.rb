@@ -42,21 +42,21 @@ module RecordingStudioOauth
       t("scopes.#{name}", default: fallback)
     end
 
-    def error_page_description(error)
-      description = error[:error_description].to_s.presence
-      key = ERROR_DESCRIPTION_KEYS[description]
-      key ? t(key) : (description || t("errors.invalid_request"))
+    # Blank names and the stored self-registered default translate here.
+    # Any other name is data and stays as stored.
+    def client_name(name)
+      stored = name.to_s.strip
+      return t("clients.connected_app") if stored.empty?
+      return t("clients.self_registered_app") if stored == Services::RegisterOauthClient::DEFAULT_NAME
+
+      stored
     end
 
-    ERROR_DESCRIPTION_KEYS = {
-      "response_type must be code" => "errors.unsupported_response_type",
-      "resource is not a registered protected resource" => "errors.invalid_target",
-      "client is invalid" => "errors.invalid_client",
-      "redirect_uri does not match" => "errors.invalid_request",
-      "This app is not registered." => "errors.not_registered",
-      "That return address is not allowed." => "errors.return_not_allowed",
-      "This app is not set up for the central relay." => "errors.relay_not_set_up",
-      "Connect needs a proof key." => "errors.proof_key_required"
-    }.freeze
+    def error_page_description(error)
+      copy = error[:copy] || error["copy"]
+      return t("errors.#{copy}") if copy.present?
+
+      error[:error_description].to_s.presence || t("errors.invalid_request")
+    end
   end
 end

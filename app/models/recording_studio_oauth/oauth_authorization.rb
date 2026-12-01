@@ -32,7 +32,10 @@ module RecordingStudioOauth
     scope :active, -> { where(revoked_at: nil) }
 
     def name
-      oauth_client&.name.presence || "Connected app"
+      client = oauth_client
+      return Copy.t("clients.connected_app") if client.nil?
+
+      client.display_name
     end
 
     def revoked?

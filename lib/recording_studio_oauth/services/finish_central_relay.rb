@@ -7,8 +7,6 @@ module RecordingStudioOauth
     class FinishCentralRelay < RecordingStudio::Services::BaseService
       include RedactsHookSecrets
 
-      INVALID_RETURN = "This Connect return is not valid. Start again."
-
       def initialize(state:, code: nil, error: nil, error_description: nil, find_authorization_code: nil, resolve_client: nil, state_secret: nil)
         @state = state.to_s
         @code = code.to_s.presence
@@ -25,19 +23,19 @@ module RecordingStudioOauth
 
       def perform
         ticket = CentralRelayState.parse(state, secret: state_secret)
-        return oauth_failure("invalid_request", INVALID_RETURN) if ticket.nil?
+        return invalid_return if ticket.nil?
 
         client = lookup_client(ticket)
-        return oauth_failure("invalid_request", INVALID_RETURN) unless relay_client?(client)
-        return oauth_failure("invalid_request", INVALID_RETURN) unless client.allows_return_to?(ticket.return_to)
+        return invalid_return unless relay_client?(client)
+        return invalid_return unless client.allows_return_to?(ticket.return_to)
 
         if code.present?
-          return oauth_failure("invalid_request", INVALID_RETURN) unless code_matches_ticket?(ticket, client)
+          return invalid_return unless code_matches_ticket?(ticket, client)
 
           return success(location: location_for(ticket, code: code))
         end
 
-        return oauth_failure("invalid_request", "Connect did not finish.") if error.blank?
+        return oauth_failure("invalid_request", Copy.t("errors.connect_did_not_finish"), copy: "connect_did_not_finish") if error.blank?
 
         success(location: location_for(ticket, error: error, error_description: error_description))
       end
@@ -91,8 +89,12 @@ module RecordingStudioOauth
         uri.to_s
       end
 
-      def oauth_failure(code, description)
-        failure({ error: code, error_description: description })
+      def invalid_return
+        oauth_failure("invalid_request", Copy.t("errors.invalid_return"), copy: "invalid_return")
+      end
+
+      def oauth_failure(code, description, copy:)
+        failure({ error: code, error_description: description, copy: copy })
       end
 
       def service_args

@@ -56,6 +56,10 @@ module RecordingStudioOauth
       !confidential?
     end
 
+    def display_name
+      Copy.client_name(name)
+    end
+
     def operations?
       RecordingStudioOauth::Integration.operations_client?(self)
     end

@@ -20,7 +20,7 @@ module RecordingStudioOauth
 
       def connect_page_title
         ConnectHandshake.title(
-          plugin_name: @oauth_client.name,
+          plugin_name: @oauth_client.display_name,
           site_names: connect_title_site_names
         )
       end

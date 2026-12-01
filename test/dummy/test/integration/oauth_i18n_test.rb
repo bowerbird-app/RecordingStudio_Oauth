@@ -84,7 +84,9 @@ class OauthI18nTest < ActionDispatch::IntegrationTest
 
     assert_response :bad_request
     assert_includes response.body, "Connexion impossible"
+    assert_includes response.body, "Cette application a demandé une connexion que nous ne prenons pas en charge."
     refute_includes response.body, "Could not connect"
+    refute_includes response.body, "response_type must be code"
     assert_select "html[lang='fr']"
 
     approve_delegated_oauth(
@@ -101,6 +103,85 @@ class OauthI18nTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Connected apps"
     refute_includes response.body, "Remove access"
     assert_select "html[lang='fr']"
+  end
+
+  test "french locale translates a pkce error and the connected app fallback" do
+    switch_to_french
+
+    get authorize_path, params: authorize_params.except(:code_challenge, :code_challenge_method)
+
+    assert_response :redirect
+    query = Rack::Utils.parse_query(URI.parse(response.location).query)
+    assert_equal "PKCE S256 est requis pour les applications publiques.", query.fetch("error_description")
+    refute_includes query.fetch("error_description"), "PKCE S256 is required for public clients"
+    I18n.with_locale(:fr) do
+      assert_equal "PKCE S256 est requis pour les applications publiques.", RecordingStudioOauth::Copy.error_page_description(
+        error: "invalid_request",
+        copy: "pkce_s256_required",
+        error_description: "PKCE S256 is required for public clients"
+      )
+    end
+
+    approve_delegated_oauth(
+      oauth_client: @oauth_client,
+      user: @user,
+      access_recording: @access_recording
+    )
+    @oauth_client.update_column(:name, "")
+
+    get recording_studio_oauth.connected_apps_path
+
+    assert_response :success
+    assert_includes response.body, "Application connectée"
+    refute_includes response.body, "Connected app"
+    assert_select "html[lang='fr']"
+
+    @oauth_client.update_column(:name, RecordingStudioOauth::Services::RegisterOauthClient::DEFAULT_NAME)
+
+    get recording_studio_oauth.connected_apps_path
+
+    assert_response :success
+    assert_includes response.body, "Application auto-enregistrée"
+    refute_includes response.body, "Self-registered app"
+  end
+
+  test "french locale keeps the stored self-registered name in registration json" do
+    switch_to_french
+
+    post "/recording_studio_oauth/register",
+         params: { redirect_uris: ["https://app.example.com/callback"] },
+         as: :json
+
+    assert_response :created
+    body = JSON.parse(response.body)
+    assert_equal "Self-registered app", body.fetch("client_name")
+    client = RecordingStudioOauth::OauthClient.find_by!(client_id: body.fetch("client_id"))
+    assert_equal "Self-registered app", client.name
+    I18n.with_locale(:fr) do
+      assert_equal "Application auto-enregistrée", client.display_name
+    end
+  end
+
+  test "french access gone still returns to the place list" do
+    approve_delegated_oauth(
+      oauth_client: @oauth_client,
+      user: @user,
+      access_recording: @access_recording
+    )
+    stale_access_id = @access_recording.id
+    @access_recording.update!(trashed_at: Time.current)
+    switch_to_french
+
+    post authorize_path, params: authorize_params.merge(
+      access_recording_id: stale_access_id,
+      role: "view",
+      decision: "continue"
+    )
+
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Cet accès n’existe plus. Connectez-vous à nouveau."
+    refute_includes response.body, "That access is gone. Connect again."
+    assert_select "button[name='decision'][value='connect']", count: 0
   end
 
   test "connect title argument override still wins over French locale" do

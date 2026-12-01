@@ -44,7 +44,7 @@ module RecordingStudioOauth
 
     def render_create_failure(result)
       @errors << result.error.to_s
-      template = reconnect_error?(result.error) ? :index : :new
+      template = reconnect_error?(result) ? :index : :new
       render template, status: :unprocessable_entity
     end
   end
