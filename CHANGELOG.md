@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.27.2] - 2026-12-01
 
+### Security
+- Dummy and development `websocket-driver` is `0.9.1` (GHSA-pf93-24xc-xgxc).
+  `websocket-extensions` is `0.3.0`.
+
 ### Changed
 - Connect, Connected apps, and HTML error pages translate the remaining
   person-facing sentences: public-client PKCE errors, a bad central Connect
@@ -26,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `errors.invalid_return`, `errors.connect_did_not_finish`,
   `clients.self_registered_app`, and `clients.connected_app`.
 - Token and registration JSON `error_description` stay English.
+- Dummy and development lockfiles pick up `websocket-driver` `0.9.1` and
+  `websocket-extensions` `0.3.0`. Gemspec floors are unchanged.
 
 ## [0.27.1] - 2026-11-26
 
