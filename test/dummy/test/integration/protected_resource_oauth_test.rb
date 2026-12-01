@@ -77,9 +77,11 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
     post api_token_path, params: token_params(code: mcp.fetch(:code), resource: MCP_RESOURCE)
 
     assert_response :success
-    mcp_token = JSON.parse(response.body).fetch("access_token")
+    mcp_body = JSON.parse(response.body)
+    mcp_token = mcp_body.fetch("access_token")
     assert_match(/\Arsoauth_at_/, mcp_token)
-    refute JSON.parse(response.body).key?("resource")
+    assert_equal MCP_RESOURCE, mcp_body.fetch("resource")
+    assert_equal "", mcp_body.fetch("scope")
 
     get "/recording_studio_api/api/v1/workspaces",
         headers: {
@@ -102,7 +104,10 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
     )
 
     assert_response :success
-    assert_match(/\Arsoauth_at_/, JSON.parse(response.body).fetch("access_token"))
+    api_body = JSON.parse(response.body)
+    assert_match(/\Arsoauth_at_/, api_body.fetch("access_token"))
+    assert_equal API_RESOURCE, api_body.fetch("resource")
+    assert_equal "", api_body.fetch("scope")
 
     omitted_pkce = pkce_pair
     omitted = approve_delegated_oauth(
@@ -117,7 +122,10 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
     )
 
     assert_response :success
-    assert_match(/\Arsoauth_at_/, JSON.parse(response.body).fetch("access_token"))
+    omitted_body = JSON.parse(response.body)
+    assert_match(/\Arsoauth_at_/, omitted_body.fetch("access_token"))
+    refute omitted_body.key?("resource")
+    assert_equal "", omitted_body.fetch("scope")
   end
 
   test "operations authorize and token accept the named MCP resource" do
@@ -162,8 +170,41 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
     ).merge(client_id: ops_client.client_id)
 
     assert_response :success
-    assert_match(/\Arsoauth_at_/, JSON.parse(response.body).fetch("access_token"))
-    refute JSON.parse(response.body).key?("resource")
+    ops_body = JSON.parse(response.body)
+    assert_match(/\Arsoauth_at_/, ops_body.fetch("access_token"))
+    assert_equal OPERATIONS_MCP_RESOURCE, ops_body.fetch("resource")
+    assert_equal "", ops_body.fetch("scope")
+  end
+
+  test "token response keeps existing fields and only adds scope and resource" do
+    approved = approve_delegated_oauth(
+      oauth_client: @oauth_client,
+      user: @user,
+      access_recording: @access_recording,
+      pkce: @pkce
+    )
+    post api_token_path, params: token_params(code: approved.fetch(:code), resource: MCP_RESOURCE)
+
+    assert_response :success
+    issued = JSON.parse(response.body)
+    assert_existing_token_response_fields(issued, authorization: approved.fetch(:authorization))
+    assert_equal MCP_RESOURCE, issued.fetch("resource")
+    assert_equal "", issued.fetch("scope")
+
+    post api_token_path, params: {
+      grant_type: "refresh_token",
+      client_id: @oauth_client.client_id,
+      refresh_token: issued.fetch("refresh_token"),
+      resource: MCP_RESOURCE
+    }
+
+    assert_response :success
+    rotated = JSON.parse(response.body)
+    assert_existing_token_response_fields(rotated, authorization: approved.fetch(:authorization))
+    assert_equal MCP_RESOURCE, rotated.fetch("resource")
+    assert_equal "", rotated.fetch("scope")
+    refute_equal issued.fetch("access_token"), rotated.fetch("access_token")
+    refute_equal issued.fetch("refresh_token"), rotated.fetch("refresh_token")
   end
 
   test "token rejects repeated resource params" do
@@ -193,6 +234,32 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
       code_challenge: @pkce.fetch(:challenge),
       code_challenge_method: "S256"
     }
+  end
+
+  EXISTING_TOKEN_RESPONSE_KEYS = %w[
+    access_token
+    token_type
+    expires_in
+    refresh_token
+    created_at
+    oauth_authorization_id
+  ].freeze
+  ADDITIVE_TOKEN_RESPONSE_KEYS = %w[scope resource].freeze
+
+  def assert_existing_token_response_fields(body, authorization:)
+    EXISTING_TOKEN_RESPONSE_KEYS.each do |key|
+      assert body.key?(key), "expected #{key} to stay in the token response"
+    end
+    extra = body.keys - EXISTING_TOKEN_RESPONSE_KEYS
+    unexpected = extra - ADDITIVE_TOKEN_RESPONSE_KEYS
+    assert_empty unexpected
+    assert_equal "Bearer", body.fetch("token_type")
+    assert_kind_of Integer, body.fetch("expires_in")
+    assert_operator body.fetch("expires_in"), :>, 0
+    assert_kind_of Integer, body.fetch("created_at")
+    assert_equal authorization.id, body.fetch("oauth_authorization_id")
+    assert_match RecordingStudioOauth::AccessToken::TOKEN_PATTERN, body.fetch("access_token")
+    assert_match RecordingStudioOauth::RefreshToken::TOKEN_PATTERN, body.fetch("refresh_token")
   end
 
   def token_params(code:, resource: nil, code_verifier: nil)
