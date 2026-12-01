@@ -52,7 +52,7 @@ module RecordingStudioOauth
         if halt[:kind] == :redirect
           redirect_to_client(error: halt[:error], error_description: halt[:error_description])
         else
-          render_oauth_error(halt[:error], halt[:error_description])
+          render_oauth_error(halt[:error], halt[:error_description], copy: halt[:copy])
         end
       end
 

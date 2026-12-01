@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.27.2
+
+No Oauth migration. Install Oauth `0.27.2`. Issued tokens, grants, and scopes stay the same.
+
+Hosts that copied `config/locales/en.yml` should add the new `recording_studio.oauth` keys: `errors.pkce_s256_required`, `errors.pkce_method_s256`, `errors.invalid_return`, `errors.connect_did_not_finish`, `clients.self_registered_app`, and `clients.connected_app`.
+
+HTML error pages read a `copy` code on the error. They no longer match the English sentence. Connect and Connected apps translate a blank app name and the stored default `Self-registered app` when they show it. The registration response still returns that stored English name. The authorize redirect's PKCE `error_description` follows the locale. In English it is the same sentence. Token and registration JSON `error_description` stay English.
+
 ## 0.27.0
 
 Install Oauth `0.27.0` and Accessible `>= 0.61.1`, `< 2.0`. Connect uses

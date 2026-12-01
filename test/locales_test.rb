@@ -32,6 +32,12 @@ class LocalesTest < Minitest::Test
       assert_equal "That access is gone. Connect again.", Copy.t("errors.access_gone")
       assert_equal "Your access changed. Connect again.", Copy.t("errors.role_changed")
       assert_equal "This connection is no longer live.", Copy.t("connect.reconnect_hint")
+      assert_equal "PKCE S256 is required for public clients", Copy.t("errors.pkce_s256_required")
+      assert_equal "PKCE method must be S256", Copy.t("errors.pkce_method_s256")
+      assert_equal "This Connect return is not valid. Start again.", Copy.t("errors.invalid_return")
+      assert_equal "Connect did not finish.", Copy.t("errors.connect_did_not_finish")
+      assert_equal "Self-registered app", Copy.t("clients.self_registered_app")
+      assert_equal "Connected app", Copy.t("clients.connected_app")
       assert_equal "View", Copy.role_name("view")
       assert_equal "Edit", Copy.role_name("edit")
       assert_equal "Admin", Copy.role_name("admin")
@@ -42,6 +48,33 @@ class LocalesTest < Minitest::Test
     I18n.with_locale(:en) do
       assert_equal "Approver", Copy.role_name("approver")
     end
+  end
+
+  def test_blank_and_default_client_names_follow_the_locale
+    I18n.with_locale(:en) do
+      assert_equal "Connected app", Copy.client_name(nil)
+      assert_equal "Connected app", Copy.client_name("  ")
+      assert_equal "Self-registered app", Copy.client_name(RecordingStudioOauth::Services::RegisterOauthClient::DEFAULT_NAME)
+      assert_equal "Notes App", Copy.client_name("Notes App")
+    end
+  end
+
+  def test_error_page_uses_the_copy_code_not_the_english_sentence
+    I18n.backend.store_translations(:en, translated_invalid_request)
+    described = Copy.error_page_description(
+      error: "invalid_request",
+      copy: "invalid_request",
+      error_description: "redirect_uri does not match"
+    )
+    passed_through = Copy.error_page_description(
+      error: "invalid_request",
+      error_description: "redirect_uri does not match"
+    )
+
+    assert_equal "Translated request", described
+    assert_equal "redirect_uri does not match", passed_through
+  ensure
+    I18n.backend.store_translations(:en, default_invalid_request)
   end
 
   def test_scope_descriptions_fall_back_to_existing_text
@@ -116,5 +149,13 @@ class LocalesTest < Minitest::Test
 
   def default_title
     { recording_studio: { oauth: { connected_apps: { title: "Connected apps" } } } }
+  end
+
+  def translated_invalid_request
+    { recording_studio: { oauth: { errors: { invalid_request: "Translated request" } } } }
+  end
+
+  def default_invalid_request
+    { recording_studio: { oauth: { errors: { invalid_request: "redirect_uri does not match" } } } }
   end
 end

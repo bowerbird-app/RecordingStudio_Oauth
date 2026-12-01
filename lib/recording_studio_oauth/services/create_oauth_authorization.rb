@@ -5,8 +5,6 @@ module RecordingStudioOauth
     class CreateOauthAuthorization < RecordingStudio::Services::BaseService
       include RedactsHookSecrets
 
-      ACCESS_GONE_MESSAGE = "That access is gone. Connect again."
-      ROLE_CHANGED_MESSAGE = "Your access changed. Connect again."
       STAFF_ADMIN_ONLY_MESSAGE = "Staff Admin is only for operations apps."
 
       def self.access_gone_message
@@ -95,10 +93,14 @@ module RecordingStudioOauth
         return failure("Role is invalid") unless OauthAuthorization.role_names.include?(role)
         return failure("Access point recording is required") if access_point_recording.nil?
         return failure(self.class.staff_admin_only_message) unless access_parent_allowed_for_client?
-        return failure(self.class.access_gone_message) unless manager_access_present?
-        return failure(self.class.role_changed_message) unless can_assign_requested_role?
+        return coded_failure(:access_gone, self.class.access_gone_message) unless manager_access_present?
+        return coded_failure(:role_changed, self.class.role_changed_message) unless can_assign_requested_role?
 
         true
+      end
+
+      def coded_failure(code, message)
+        failure(message, errors: [code])
       end
 
       def validate_client

@@ -65,14 +65,14 @@ module RecordingStudioOauth
       end
 
       def protocol_halt(prepared)
-        return error_halt("unsupported_response_type", "response_type must be code") unless prepared[:response_type] == "code"
-        return error_halt("invalid_target", "resource is not a registered protected resource") unless resource_allowed?(prepared)
+        return error_halt("unsupported_response_type", "response_type must be code", copy: "unsupported_response_type") unless prepared[:response_type] == "code"
+        return error_halt("invalid_target", "resource is not a registered protected resource", copy: "invalid_target") unless resource_allowed?(prepared)
 
         client_result = ResolveOauthClient.call(client_id: params[:client_id], api: prepared[:api_key])
-        return error_halt("invalid_client", "client is invalid") unless client_result.success?
+        return error_halt("invalid_client", "client is invalid", copy: "invalid_client") unless client_result.success?
 
         prepared[:oauth_client] = client_result.value
-        return error_halt("invalid_request", "redirect_uri does not match") unless prepared[:oauth_client].redirect_uri_allowed?(prepared[:redirect_uri])
+        return error_halt("invalid_request", "redirect_uri does not match", copy: "invalid_request") unless prepared[:oauth_client].redirect_uri_allowed?(prepared[:redirect_uri])
 
         pkce_halt(prepared)
       end
@@ -88,19 +88,19 @@ module RecordingStudioOauth
         client = prepared[:oauth_client]
         challenge = prepared[:code_challenge]
         method = prepared[:code_challenge_method]
-        return redirect_halt("invalid_request", "PKCE S256 is required for public clients") if client.public? && (challenge.blank? || method != Pkce::S256)
+        return redirect_halt("invalid_request", Copy.t("errors.pkce_s256_required"), copy: "pkce_s256_required") if client.public? && (challenge.blank? || method != Pkce::S256)
 
         return unless method.present? && method != Pkce::S256
 
-        redirect_halt("invalid_request", "PKCE method must be S256")
+        redirect_halt("invalid_request", Copy.t("errors.pkce_method_s256"), copy: "pkce_method_s256")
       end
 
-      def error_halt(code, description)
-        { kind: :error, error: code, error_description: description }
+      def error_halt(code, description, copy:)
+        { kind: :error, error: code, error_description: description, copy: copy }
       end
 
-      def redirect_halt(code, description)
-        { kind: :redirect, error: code, error_description: description }
+      def redirect_halt(code, description, copy:)
+        { kind: :redirect, error: code, error_description: description, copy: copy }
       end
 
       def service_args

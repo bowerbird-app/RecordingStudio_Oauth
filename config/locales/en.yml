@@ -51,6 +51,13 @@ en:
         return_not_allowed: "That return address is not allowed."
         relay_not_set_up: "This app is not set up for the central relay."
         proof_key_required: "Connect needs a proof key."
+        pkce_s256_required: "PKCE S256 is required for public clients"
+        pkce_method_s256: "PKCE method must be S256"
+        invalid_return: "This Connect return is not valid. Start again."
+        connect_did_not_finish: "Connect did not finish."
+      clients:
+        self_registered_app: "Self-registered app"
+        connected_app: "Connected app"
       outbound:
         flashes:
           connected: "You're connected."

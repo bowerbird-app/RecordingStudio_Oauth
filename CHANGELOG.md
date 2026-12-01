@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.2] - 2026-12-01
+
+### Changed
+- Connect, Connected apps, and HTML error pages translate the remaining
+  person-facing sentences: public-client PKCE errors, a bad central Connect
+  return, an unfinished Connect, the blank "Connected app" name, and the
+  stored default "Self-registered app" (translated when shown, still stored
+  in English). The authorize redirect's PKCE `error_description` follows
+  the locale. In English the sentence is unchanged.
+- HTML error pages choose that copy from a `copy` code. Reconnect after
+  lost access or a changed role uses `:access_gone` or `:role_changed`.
+- `config/i18n-tasks.yml` maps `Copy.t` and `oauth_t` to
+  `recording_studio.oauth.*`, including keys built at runtime.
+
+### Upgrade notes
+- No Oauth migration. Issued tokens, grants, and scopes stay the same.
+- Copy the new `recording_studio.oauth` keys into host locale files:
+  `errors.pkce_s256_required`, `errors.pkce_method_s256`,
+  `errors.invalid_return`, `errors.connect_did_not_finish`,
+  `clients.self_registered_app`, and `clients.connected_app`.
+- Token and registration JSON `error_description` stay English.
+
 ## [0.27.1] - 2026-11-26
 
 ### Security
@@ -1138,6 +1160,7 @@ First release of the Recording Studio authorization server.
 - Flatpack `~> 0.1.144` so Site Settings `v0.1.0` can install
 - Site Settings `~> 0.1` / dummy tag `v0.1.0`. Dummy also pins Attachable `v0.5.1` because that gem requires it.
 
+[0.27.2]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.1...v0.27.2
 [0.27.1]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.26.1...v0.27.0
 [0.26.1]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.26.0...v0.26.1

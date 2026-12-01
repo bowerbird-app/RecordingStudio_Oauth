@@ -70,7 +70,8 @@ class FinishCentralRelayTest < Minitest::Test
 
     assert result.failure?
     assert_equal "invalid_request", result.error.fetch(:error)
-    assert_equal RecordingStudioOauth::Services::FinishCentralRelay::INVALID_RETURN, result.error.fetch(:error_description)
+    assert_equal "invalid_return", result.error.fetch(:copy)
+    assert_equal invalid_return_copy, result.error.fetch(:error_description)
     assert_nil result.value
   end
 
@@ -82,7 +83,7 @@ class FinishCentralRelayTest < Minitest::Test
     )
 
     assert result.failure?
-    assert_equal RecordingStudioOauth::Services::FinishCentralRelay::INVALID_RETURN, result.error.fetch(:error_description)
+    assert_equal invalid_return_copy, result.error.fetch(:error_description)
   end
 
   def test_does_not_send_the_code_when_the_return_copies_the_pattern_into_the_path
@@ -97,7 +98,7 @@ class FinishCentralRelayTest < Minitest::Test
     )
 
     assert result.failure?
-    assert_equal RecordingStudioOauth::Services::FinishCentralRelay::INVALID_RETURN, result.error.fetch(:error_description)
+    assert_equal invalid_return_copy, result.error.fetch(:error_description)
     assert_nil result.value
   end
 
@@ -110,7 +111,7 @@ class FinishCentralRelayTest < Minitest::Test
     )
 
     assert result.failure?
-    assert_equal RecordingStudioOauth::Services::FinishCentralRelay::INVALID_RETURN, result.error.fetch(:error_description)
+    assert_equal invalid_return_copy, result.error.fetch(:error_description)
     assert_nil result.value
   end
 
@@ -122,7 +123,7 @@ class FinishCentralRelayTest < Minitest::Test
     )
 
     assert result.failure?
-    assert_equal RecordingStudioOauth::Services::FinishCentralRelay::INVALID_RETURN, result.error.fetch(:error_description)
+    assert_equal invalid_return_copy, result.error.fetch(:error_description)
   end
 
   def test_does_not_redirect_an_unknown_code
@@ -133,7 +134,16 @@ class FinishCentralRelayTest < Minitest::Test
     )
 
     assert result.failure?
-    assert_equal RecordingStudioOauth::Services::FinishCentralRelay::INVALID_RETURN, result.error.fetch(:error_description)
+    assert_equal invalid_return_copy, result.error.fetch(:error_description)
+  end
+
+  def test_missing_code_and_error_says_connect_did_not_finish
+    result = finish_relay(state: sign_state(return_to: SITE_A, challenge: CHALLENGE_A))
+
+    assert result.failure?
+    assert_equal "invalid_request", result.error.fetch(:error)
+    assert_equal "connect_did_not_finish", result.error.fetch(:copy)
+    assert_equal RecordingStudioOauth::Copy.t("errors.connect_did_not_finish"), result.error.fetch(:error_description)
   end
 
   def test_forwards_access_denied_to_the_bound_return
@@ -162,6 +172,10 @@ class FinishCentralRelayTest < Minitest::Test
       code_challenge: challenge,
       site_state: site_state
     ).sign(secret: SECRET)
+  end
+
+  def invalid_return_copy
+    RecordingStudioOauth::Copy.t("errors.invalid_return")
   end
 
   def finish_relay(**overrides)

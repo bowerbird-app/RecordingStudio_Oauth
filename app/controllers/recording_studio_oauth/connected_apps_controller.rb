@@ -23,8 +23,13 @@ module RecordingStudioOauth
     private
 
     def connected_app_status(authorization)
-      key = authorization.revoked_at.present? ? "connected_apps.status_removed" : "connected_apps.status"
-      Copy.t(key, permission: Copy.role_name(authorization.role), workspace: connected_app_workspace_name(authorization))
+      permission = Copy.role_name(authorization.role)
+      workspace = connected_app_workspace_name(authorization)
+      if authorization.revoked_at.present?
+        Copy.t("connected_apps.status_removed", permission: permission, workspace: workspace)
+      else
+        Copy.t("connected_apps.status", permission: permission, workspace: workspace)
+      end
     end
 
     def connected_app_workspace_name(authorization)
