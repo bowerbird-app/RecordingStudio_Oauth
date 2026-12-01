@@ -188,14 +188,31 @@ module RecordingStudioOauth
         )
         replaced_refresh&.rotate_to!(refresh, time: now)
 
-        {
+        payload = {
           access_token: access_data.fetch(:token),
           token_type: "Bearer",
           expires_in: (access.expires_at - now).to_i,
           refresh_token: refresh_data.fetch(:token),
           created_at: access.created_at.to_i,
-          oauth_authorization_id: authorization.id
+          oauth_authorization_id: authorization.id,
+          scope: granted_scope
         }
+        resource_identifier = validated_resource_identifier
+        payload[:resource] = resource_identifier if resource_identifier.present?
+        payload
+      end
+
+      def granted_scope
+        ""
+      end
+
+      def validated_resource_identifier
+        return if resource.nil? || resource.to_s.strip.empty?
+
+        uri = ProtectedResourceUri.parse(resource)
+        return unless uri
+
+        ProtectedResourceUri.identifier(uri)
       end
 
       def oauth_failure(code, description)

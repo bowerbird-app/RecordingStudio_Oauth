@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.3] - 2026-12-01
+
+### Changed
+- Delegated token responses include `scope` (the granted OAuth scope
+  string; Connect still grants none, so this is empty) and, when the
+  token request sent a registered `resource`, that validated resource
+  identifier. Existing fields stay: `access_token`, `token_type`
+  (`Bearer`), `expires_in`, `refresh_token`, `created_at`, and
+  `oauth_authorization_id`.
+
+### Upgrade notes
+- No Oauth migration. Issued tokens and grants stay the same.
+- Token JSON is additive. Existing ChatGPT and Grok Bot fields keep
+  their names and shapes. Clients that already ignored unknown keys
+  keep working.
+
 ## [0.27.2] - 2026-12-01
 
 ### Security
@@ -1166,6 +1182,7 @@ First release of the Recording Studio authorization server.
 - Flatpack `~> 0.1.144` so Site Settings `v0.1.0` can install
 - Site Settings `~> 0.1` / dummy tag `v0.1.0`. Dummy also pins Attachable `v0.5.1` because that gem requires it.
 
+[0.27.3]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.2...v0.27.3
 [0.27.2]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.1...v0.27.2
 [0.27.1]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.26.1...v0.27.0

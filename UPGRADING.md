@@ -1,5 +1,16 @@
 # Upgrading
 
+## 0.27.3
+
+No Oauth migration. Install Oauth `0.27.3`. Issued tokens, grants, and
+Accessible roles stay the same.
+
+Successful `authorization_code` and `refresh_token` responses now include
+`scope` (empty for Connect; this gem is not OAuth scopes) and, when the
+token request included a registered RFC 8707 `resource`, that identifier.
+Existing keys (`access_token`, `token_type`, `expires_in`, `refresh_token`,
+`created_at`, `oauth_authorization_id`) are unchanged.
+
 ## 0.27.2
 
 No Oauth migration. Install Oauth `0.27.2`. Issued tokens, grants, and scopes stay the same.
