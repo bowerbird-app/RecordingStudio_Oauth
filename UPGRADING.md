@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.28.0
+
+No Oauth migration. Install Oauth `0.28.0`. Issued tokens, grants, and
+scopes stay the same.
+
+When a signed-in person opens Connect authorize without
+`access_recording_id` and has exactly one eligible workspace, Connect
+selects that workspace and opens the permissions screen. Two or more
+workspaces still show the list. Zero workspaces still show the empty
+state. A present `access_recording_id` that is unknown or not eligible
+is still rejected and does not fall back to the only workspace.
+
 ## 0.27.2
 
 No Oauth migration. Install Oauth `0.27.2`. Issued tokens, grants, and scopes stay the same.

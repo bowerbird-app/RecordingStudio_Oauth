@@ -35,6 +35,8 @@ class OauthI18nTest < ActionDispatch::IntegrationTest
   end
 
   test "consent and connected-apps copy stay English by default" do
+    create_access_recording_for(user: @user, workspace_name: "I18n Second Workspace")
+
     get authorize_path, params: authorize_params
 
     assert_response :success
@@ -60,6 +62,7 @@ class OauthI18nTest < ActionDispatch::IntegrationTest
   end
 
   test "dummy French locale renders consent and connected-apps copy" do
+    create_access_recording_for(user: @user, workspace_name: "I18n Second Workspace")
     switch_to_french
 
     get authorize_path, params: authorize_params

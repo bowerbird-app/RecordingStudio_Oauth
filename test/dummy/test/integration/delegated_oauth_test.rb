@@ -118,9 +118,8 @@ class DelegatedOauthTest < ActionDispatch::IntegrationTest
     get authorize_path, params: authorize_params
 
     assert_response :success
-    labels = css_select("[role='listitem'] .min-w-0.flex-1").map { |node| node.text.strip }
-    assert_includes labels, @root_recording.recordable.name
-    assert_not_includes labels, admin_root_recording.recordable.name
+    assert_includes response.body, "#{@root_recording.recordable.name} permissions"
+    assert_select "input[name='access_recording_id'][value=?]", @access_recording.id
     assert_not_includes response.body, "access_recording_id=#{admin_root_access.id}"
 
     get named_authorize_path("operations"), params: authorize_params.merge(client_id: ops_client.client_id)
@@ -281,11 +280,10 @@ class DelegatedOauthTest < ActionDispatch::IntegrationTest
     get authorize_path, params: authorize_params
 
     assert_response :success
-    labels = css_select("[role='listitem'] .min-w-0.flex-1").map { |node| node.text.strip }
-    assert_includes labels, root_recording.recordable.name
-    refute_includes labels, "Release Notes"
+    assert_includes response.body, "#{root_recording.recordable.name} permissions"
+    refute_includes response.body, "Release Notes"
     refute_includes response.body, "access_recording_id=#{folder_access.id}"
-    assert_includes response.body, "access_recording_id=#{workspace_access.id}"
+    assert_select "input[name='access_recording_id'][value=?]", workspace_access.id
 
     assert_no_difference -> { RecordingStudioOauth::OauthAuthorization.where(oauth_client: @oauth_client).count } do
       post authorize_path, params: authorize_params.merge(

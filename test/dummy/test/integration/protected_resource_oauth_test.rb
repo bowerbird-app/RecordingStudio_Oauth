@@ -37,19 +37,19 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
     get authorize_path, params: authorize_params.merge(resource: MCP_RESOURCE)
 
     assert_response :success
-    assert_includes response.body, @oauth_client.name
+    assert_includes response.body, "#{@root_recording.recordable.name} permissions"
 
     get authorize_path, params: authorize_params.merge(resource: API_RESOURCE)
 
     assert_response :success
-    assert_includes response.body, @oauth_client.name
+    assert_includes response.body, "#{@root_recording.recordable.name} permissions"
   end
 
   test "authorize without resource still works" do
     get authorize_path, params: authorize_params
 
     assert_response :success
-    assert_includes response.body, @oauth_client.name
+    assert_includes response.body, "#{@root_recording.recordable.name} permissions"
   end
 
   test "token rejects an unknown resource with invalid_target" do
@@ -129,7 +129,7 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
     )
 
     assert_response :success
-    assert_includes response.body, ops_client.name
+    assert_includes response.body, "#{@root_recording.recordable.name} permissions"
     refute_includes response.body, "resource is not a registered protected resource"
 
     get named_authorize_path("operations"), params: authorize_params.merge(
@@ -138,7 +138,7 @@ class ProtectedResourceOauthTest < ActionDispatch::IntegrationTest
     )
 
     assert_response :success
-    assert_includes response.body, ops_client.name
+    assert_includes response.body, "#{@root_recording.recordable.name} permissions"
 
     get named_authorize_path("operations"), params: authorize_params.merge(
       client_id: ops_client.client_id,
