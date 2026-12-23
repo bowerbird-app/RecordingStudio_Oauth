@@ -18,11 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   role list and falls back to the resolved default. POST still rejects a
   role above that person's Accessible grant.
 
+### Security
+- Dummy and development lockfiles pick up `action_text-trix` `2.1.21`,
+  `crass` `1.0.10`, `rack` `3.2.9`, and `websocket-driver` `0.9.2`. Dummy
+  also moves `image_processing` to `2.3.1`. Gemspec floors are unchanged.
+
 ### Upgrade notes
 - No Oauth migration. Issued tokens, grants, and scopes stay the same.
 - Unconfigured hosts keep the View default on Connect. Set
   `config.default_consent_role` only when the permissions screen should
   start higher. Invalid values raise `ArgumentError`.
+- Dummy and development lockfiles pick up `action_text-trix` `2.1.21`,
+  `crass` `1.0.10`, `rack` `3.2.9`, and `websocket-driver` `0.9.2`. Dummy
+  `image_processing` is `2.3.1`. Gemspec floors are unchanged.
 
 ## [0.28.0] - 2026-12-23
 

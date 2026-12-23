@@ -12,6 +12,10 @@ Accessible grant. A `role` query value that is not eligible falls back to
 that default on GET. POST still rejects a role the person cannot grant.
 Invalid `default_consent_role` values raise `ArgumentError`.
 
+Dummy and development lockfiles pick up `action_text-trix` `2.1.21`,
+`crass` `1.0.10`, `rack` `3.2.9`, and `websocket-driver` `0.9.2`. Dummy
+`image_processing` is `2.3.1`. Gemspec floors are unchanged.
+
 ## 0.28.0
 
 No Oauth migration. Install Oauth `0.28.0`. Issued tokens, grants, and
