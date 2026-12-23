@@ -30,7 +30,7 @@ module RecordingStudioOauth
           prepared.merge(
             halt: nil,
             access_candidates: candidates,
-            selected_access_recording: selected_access_recording(candidates)
+            selected_access_recording: resolved[:recording]
           )
         )
       end
@@ -55,13 +55,6 @@ module RecordingStudioOauth
 
       def requested_access_recording_id
         params[:access_recording_id].to_s.presence
-      end
-
-      def selected_access_recording(candidates)
-        requested_id = requested_access_recording_id
-        return nil if requested_id.blank?
-
-        candidates.find { |recording| recording.id == requested_id }
       end
 
       def protocol_halt(prepared)
