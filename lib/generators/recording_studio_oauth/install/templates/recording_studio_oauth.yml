@@ -6,6 +6,7 @@ development:
   allow_registration: false
   allow_self_registered_apps: false
   self_registered_apps_per_minute: 10
+  default_consent_role: "view"
 
 production:
   api_mount_path: "/recording_studio_api"
@@ -15,3 +16,4 @@ production:
   allow_registration: false
   allow_self_registered_apps: false
   self_registered_apps_per_minute: 10
+  default_consent_role: "view"

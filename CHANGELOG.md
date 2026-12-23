@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.29.0] - 2026-12-23
+
+### Added
+- Hosts can set `config.default_consent_role` to a role name (`"view"`,
+  `"edit"`, `"admin"`, or another Accessible role) or `"highest"`. Connect
+  preselects that role on the permissions screen, then clamps it to the
+  signed-in person's eligible Accessible roles. The default stays `"view"`.
+
+### Changed
+- Connect ignores a `role` query value that is not in the person's eligible
+  role list and falls back to the resolved default. POST still rejects a
+  role above that person's Accessible grant.
+
+### Upgrade notes
+- No Oauth migration. Issued tokens, grants, and scopes stay the same.
+- Unconfigured hosts keep the View default on Connect. Set
+  `config.default_consent_role` only when the permissions screen should
+  start higher. Invalid values raise `ArgumentError`.
+
 ## [0.28.0] - 2026-12-23
 
 ### Changed
@@ -1183,6 +1202,7 @@ First release of the Recording Studio authorization server.
 - Flatpack `~> 0.1.144` so Site Settings `v0.1.0` can install
 - Site Settings `~> 0.1` / dummy tag `v0.1.0`. Dummy also pins Attachable `v0.5.1` because that gem requires it.
 
+[0.29.0]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.2...v0.28.0
 [0.27.2]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.1...v0.27.2
 [0.27.1]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.0...v0.27.1

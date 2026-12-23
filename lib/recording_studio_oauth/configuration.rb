@@ -17,7 +17,7 @@ module RecordingStudioOauth
                   :public_origin,
                   :registration_path,
                   :self_registered_apps_per_minute
-    attr_reader :allow_registration, :allow_self_registered_apps, :hooks, :layout
+    attr_reader :allow_registration, :allow_self_registered_apps, :default_consent_role, :hooks, :layout
 
     def initialize
       @authentication_method = :authenticate_user!
@@ -38,6 +38,7 @@ module RecordingStudioOauth
       @allow_registration = false
       @allow_self_registered_apps = false
       @self_registered_apps_per_minute = 10
+      @default_consent_role = "view"
       @hooks = RecordingStudio::Hooks.new
     end
 
@@ -59,6 +60,10 @@ module RecordingStudioOauth
 
     def allow_self_registered_apps?
       allow_self_registered_apps == true
+    end
+
+    def default_consent_role=(value)
+      @default_consent_role = DefaultConsentRole.normalize(value)
     end
 
     def to_h
@@ -86,6 +91,7 @@ module RecordingStudioOauth
         authorization_code_ttl: authorization_code_ttl,
         access_token_ttl: access_token_ttl,
         refresh_token_ttl: refresh_token_ttl,
+        default_consent_role: default_consent_role,
         layout: layout
       }
     end

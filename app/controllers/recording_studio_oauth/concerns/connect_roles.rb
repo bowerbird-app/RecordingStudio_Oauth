@@ -6,7 +6,7 @@ module RecordingStudioOauth
       extend ActiveSupport::Concern
 
       included do
-        helper_method :show_permission_choice?, :default_consent_role
+        helper_method :show_permission_choice?, :default_consent_role, :consent_role_value
       end
 
       private
@@ -16,8 +16,31 @@ module RecordingStudioOauth
       end
 
       def default_consent_role
-        view_option = Array(@role_options).find { |(_label, value)| value.to_s == "view" }
-        view_option&.last || @role_options.first&.last || "view"
+        eligible = eligible_consent_roles
+        return "view" if eligible.empty?
+
+        configured = RecordingStudioOauth.configuration.default_consent_role.to_s
+        return highest_consent_role(eligible) || "view" if configured == "highest"
+        return configured if eligible.include?(configured)
+
+        clamped = eligible.select { |role| OauthAuthorization.role_at_or_below?(role, configured) }
+        highest_consent_role(clamped) || "view"
+      end
+
+      def consent_role_value
+        requested = params[:role].to_s.presence
+        return requested if requested.present? && eligible_consent_roles.include?(requested)
+
+        default_consent_role
+      end
+
+      def eligible_consent_roles
+        Array(@role_options).map { |(_label, value)| value.to_s }
+      end
+
+      def highest_consent_role(roles)
+        ranked = Array(roles).select { |role| OauthAuthorization.role_rank(role) }
+        ranked.max_by { |role| OauthAuthorization.role_rank(role) }
       end
 
       def role_options_for(access_recording)

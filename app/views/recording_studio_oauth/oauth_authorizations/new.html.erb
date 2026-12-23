@@ -24,7 +24,7 @@
     <%= render FlatPack::Select::Component.new(
       name: "role",
       options: @role_options,
-      value: params[:role].presence || default_consent_role,
+      value: consent_role_value,
       placeholder: nil,
       searchable: false,
       required: true

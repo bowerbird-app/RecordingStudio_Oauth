@@ -22,6 +22,7 @@ class ConfigurationTest < Minitest::Test
     refute @configuration.allow_registration?
     refute @configuration.allow_self_registered_apps?
     assert_equal 10, @configuration.self_registered_apps_per_minute
+    assert_equal "view", @configuration.default_consent_role
     assert_nil @configuration.layout
     assert_instance_of RecordingStudio::Hooks, @configuration.hooks
   end
@@ -65,6 +66,33 @@ class ConfigurationTest < Minitest::Test
 
     @configuration.merge!(allow_self_registered_apps: true)
     assert @configuration.allow_self_registered_apps?
+  end
+
+  def test_default_consent_role_accepts_role_names_and_highest
+    @configuration.default_consent_role = :edit
+    assert_equal "edit", @configuration.default_consent_role
+
+    @configuration.default_consent_role = "admin"
+    assert_equal "admin", @configuration.default_consent_role
+
+    @configuration.default_consent_role = :highest
+    assert_equal "highest", @configuration.default_consent_role
+
+    @configuration.default_consent_role = "highest"
+    assert_equal "highest", @configuration.default_consent_role
+
+    @configuration.merge!(default_consent_role: :view)
+    assert_equal "view", @configuration.default_consent_role
+  end
+
+  def test_default_consent_role_rejects_invalid_values
+    error = assert_raises(ArgumentError) { @configuration.default_consent_role = "owner" }
+    assert_match(/default_consent_role must be "highest" or one of/, error.message)
+
+    assert_raises(ArgumentError) { @configuration.default_consent_role = nil }
+    assert_raises(ArgumentError) { @configuration.default_consent_role = "" }
+    assert_raises(ArgumentError) { @configuration.default_consent_role = "EDIT" }
+    assert_equal "view", @configuration.default_consent_role
   end
 
   def test_merge_updates_known_attributes
@@ -112,6 +140,7 @@ class ConfigurationTest < Minitest::Test
     assert_equal false, result.fetch(:allow_registration)
     assert_equal false, result.fetch(:allow_self_registered_apps)
     assert_equal 10, result.fetch(:self_registered_apps_per_minute)
+    assert_equal "view", result.fetch(:default_consent_role)
   end
 
   def test_configure_without_block_is_safe
