@@ -12,4 +12,5 @@ RecordingStudioOauth.configure do |config|
   config.extra_protected_resource_paths = []
   config.allow_registration = false
   config.allow_self_registered_apps = false
+  config.default_consent_role = "view"
 end

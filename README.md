@@ -94,6 +94,7 @@ RecordingStudioOauth.configure do |config|
   config.register_origin_as_protected_resource = false
   config.extra_protected_resource_paths = []
   config.public_origin = "https://app.example.com"
+  config.default_consent_role = "view"
 end
 ```
 
@@ -106,7 +107,7 @@ Two screens, Flatpack, `data-theme="rounded"`. Connect uses a login-style frame:
 The list title is `{app} wants to connect to {site}`. The app name is the registered OauthClient. The site name comes from Recording Studio Site Settings (`name_for`). If there is no site name, the title stops at `{app} wants to connect`. Several workspaces that share one site name keep that sentence. Different site names put each `name_for` on the row instead.
 
 1. A list in a card with default padding. Each row is a workspace the person can already use. Trailing Flatpack buttons are Connect (default), Connected (success), or Reconnect (danger). Reconnect has a tooltip: "This connection is no longer live." Staff Admin is not a row for public apps. An operations app (`api_key: "operations"`) can Connect there. The list is flat, not a tree. Nested grants (folder, ticket) do not appear. Public rows use `config.connectable_root_recordable_type_names`. The default is `["Workspace"]`. A parentless MessageGroup, Press Kit, or other root is not a Connect row unless you add its type name. Staff Admin still uses `config.admin_root_recordable_type_names` and operations apps only. If the request omits `access_recording_id` and the person has exactly one eligible workspace, Connect skips this list and opens the permissions screen for that workspace. Two or more workspaces still show the list. Zero workspaces still show the empty state. A present `access_recording_id` that is unknown or not eligible is rejected. It does not fall back to the only workspace.
-2. `{picked parent} permissions`. Role picker when they have more than View, with no field label or help. Connect and Cancel are separate buttons. Cancel is `access_denied`. Those two submit with `data-turbo="false"` so an off-host `redirect_uri` is a full page navigation. Workspace list GET links stay on Turbo.
+2. `{picked parent} permissions`. Role picker when they have more than View, with no field label or help. The picker starts at `config.default_consent_role` (`"view"` unless the host sets a role name or `"highest"`), then stays at or below the person's Accessible role. A `role` query value is used only when it is one of those eligible roles. Connect and Cancel are separate buttons. Cancel is `access_denied`. Those two submit with `data-turbo="false"` so an off-host `redirect_uri` is a full page navigation. Workspace list GET links stay on Turbo.
 
 People can see and remove connected apps. Staff can register an app from Admin, copy the client id (and secret once), and revoke it. Registered apps shows Secret, API, and Status. Hover or focus explains Public versus Has a secret. Active and Revoked need no extra line. API is the named API label, not a secret.
 
@@ -472,4 +473,4 @@ Root admins get one row per person, ordered by `connected_at`. `role` is the hig
 
 ## Version
 
-0.28.0
+0.29.0
