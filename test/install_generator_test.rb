@@ -151,7 +151,9 @@ class InstallGeneratorTest < Minitest::Test
     )
     assert_includes initializer, "config.allow_registration = false"
     assert_includes initializer, "config.allow_self_registered_apps = false"
+    assert_includes initializer, "config.allowed_custom_redirect_schemes = []"
     assert_includes initializer, "config.default_consent_role = \"view\""
+    assert_includes install_guide, "allowed_custom_redirect_schemes"
     assert_includes install_guide, "bin/rails db:migrate"
     assert_includes install_guide, "auth, layout, and current actor integration"
     assert_includes install_guide, "recording_studio_recordable"

@@ -155,11 +155,22 @@ module RecordingStudioOauth
       return unless list_changed?(:redirect_uris)
 
       Array(redirect_uris).each do |uri|
-        error = RedirectUriRules.self_registered_uri_error(uri)
+        error = redirect_uri_rule_error(uri)
         next if error.nil?
 
         errors.add(:redirect_uris, error)
         break
+      end
+    end
+
+    def redirect_uri_rule_error(uri)
+      if self_registered?
+        RedirectUriRules.self_registered_uri_error(uri)
+      else
+        RedirectUriRules.staff_registered_uri_error(
+          uri,
+          allowed_schemes: RecordingStudioOauth.configuration.allowed_custom_redirect_schemes
+        )
       end
     end
 

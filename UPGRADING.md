@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.30.0
+
+No Oauth migration. Install Oauth `0.30.0`. Issued tokens, grants, and
+scopes stay the same.
+
+Staff-registered apps may save extra callback schemes only when the host
+sets `config.allowed_custom_redirect_schemes`. Example:
+
+```ruby
+config.allowed_custom_redirect_schemes = %w[grokbot cursor]
+```
+
+The default is no extra schemes. Self-registered (DCR) apps still require
+https or loopback http. Invalid or reserved scheme names raise
+`ArgumentError` at boot. Connect redirects 302 to the registered URI.
+
 ## 0.29.0
 
 No Oauth migration. Install Oauth `0.29.0`. Issued tokens, grants, and

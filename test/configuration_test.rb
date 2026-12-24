@@ -21,6 +21,7 @@ class ConfigurationTest < Minitest::Test
     assert_equal "/users/sign_up", @configuration.registration_path
     refute @configuration.allow_registration?
     refute @configuration.allow_self_registered_apps?
+    assert_equal [], @configuration.allowed_custom_redirect_schemes
     assert_equal 10, @configuration.self_registered_apps_per_minute
     assert_equal "view", @configuration.default_consent_role
     assert_nil @configuration.layout
@@ -95,6 +96,32 @@ class ConfigurationTest < Minitest::Test
     assert_equal "view", @configuration.default_consent_role
   end
 
+  def test_allowed_custom_redirect_schemes_normalizes_and_uniques
+    @configuration.allowed_custom_redirect_schemes = [" GROKBOT ", :cursor, "grokbot", ""]
+    assert_equal %w[grokbot cursor], @configuration.allowed_custom_redirect_schemes
+
+    @configuration.merge!(allowed_custom_redirect_schemes: %w[cursor grokbot])
+    assert_equal %w[cursor grokbot], @configuration.allowed_custom_redirect_schemes
+
+    @configuration.allowed_custom_redirect_schemes = nil
+    assert_equal [], @configuration.allowed_custom_redirect_schemes
+  end
+
+  def test_allowed_custom_redirect_schemes_rejects_dangerous_and_invalid_values
+    @configuration.allowed_custom_redirect_schemes = %w[grokbot]
+
+    %w[http https javascript data file vbscript blob about HTTP].each do |scheme|
+      error = assert_raises(ArgumentError) { @configuration.allowed_custom_redirect_schemes = [scheme] }
+      assert_match(/cannot include/, error.message)
+    end
+    assert_equal %w[grokbot], @configuration.allowed_custom_redirect_schemes
+
+    assert_raises(ArgumentError) { @configuration.allowed_custom_redirect_schemes = ["1bad"] }
+    assert_raises(ArgumentError) { @configuration.allowed_custom_redirect_schemes = ["has space"] }
+    assert_raises(ArgumentError) { @configuration.allowed_custom_redirect_schemes = ["foo_bar"] }
+    assert_equal %w[grokbot], @configuration.allowed_custom_redirect_schemes
+  end
+
   def test_merge_updates_known_attributes
     @configuration.merge!(api_mount_path: "/api", authentication_method: :authenticate_person!)
 
@@ -139,6 +166,7 @@ class ConfigurationTest < Minitest::Test
     assert_equal "/users/sign_up", result.fetch(:registration_path)
     assert_equal false, result.fetch(:allow_registration)
     assert_equal false, result.fetch(:allow_self_registered_apps)
+    assert_equal [], result.fetch(:allowed_custom_redirect_schemes)
     assert_equal 10, result.fetch(:self_registered_apps_per_minute)
     assert_equal "view", result.fetch(:default_consent_role)
   end
