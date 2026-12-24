@@ -95,6 +95,7 @@ RecordingStudioOauth.configure do |config|
   config.extra_protected_resource_paths = []
   config.public_origin = "https://app.example.com"
   config.default_consent_role = "view"
+  config.allowed_custom_redirect_schemes = []
 end
 ```
 
@@ -214,7 +215,7 @@ Defaults:
 
 - Public client, `token_endpoint_auth_method` `none`, PKCE S256 required
 - `client_secret_basic` or `client_secret_post` when requested; the secret is returned once and `client_secret_expires_at` is `0`
-- Redirect URIs must be https, or http on localhost, 127.0.0.1, or `[::1]`, with any port. Fragments, a username in the URL, and wildcard hosts are rejected. Staff saves use this same rule when the redirect list changes. A revoke, or an edit that leaves that list alone, still saves a legacy list.
+- Redirect URIs must be https, or http on localhost, 127.0.0.1, or `[::1]`, with any port. Fragments, a username in the URL, and wildcard hosts are rejected. Self-registered (DCR) apps stay on that list even when the host allows extra schemes. Staff-registered apps may also use schemes from `config.allowed_custom_redirect_schemes` (for example `%w[grokbot cursor]` for `grokbot://mcp/oauth/callback` and `cursor://anysphere.cursor-mcp/oauth/callback`). The default is no extra schemes. Reserved schemes and invalid syntax raise `ArgumentError` at boot. A revoke, or an edit that leaves that list alone, still saves a legacy list.
 - `/register` is limited to `config.self_registered_apps_per_minute` (default 10) per IP
 - The app shows in Admin Registered apps as Self-registered. Staff can revoke it. Registration does not Connect
 
@@ -473,4 +474,4 @@ Root admins get one row per person, ordered by `connected_at`. `role` is the hig
 
 ## Version
 
-0.29.0
+0.30.0

@@ -149,6 +149,8 @@ class AdminDefinitionsTest < Minitest::Test
     assert_includes new_view, 'submit_text: "Create app"'
     assert_includes form, 'label: "Name"'
     assert_includes form, 'label: "Redirect URLs"'
+    assert_includes form, "allowed_custom_redirect_schemes"
+    assert_includes form, "redirect_uris_help"
     assert_includes form, 'label: "Secret"'
     assert_includes form, 'label: "API"'
     assert_includes form, "oauth_client[api_key]"

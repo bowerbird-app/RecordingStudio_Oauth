@@ -5,6 +5,7 @@ development:
   register_origin_as_protected_resource: false
   allow_registration: false
   allow_self_registered_apps: false
+  allowed_custom_redirect_schemes: []
   self_registered_apps_per_minute: 10
   default_consent_role: "view"
 
@@ -15,5 +16,6 @@ production:
   register_origin_as_protected_resource: false
   allow_registration: false
   allow_self_registered_apps: false
+  allowed_custom_redirect_schemes: []
   self_registered_apps_per_minute: 10
   default_consent_role: "view"

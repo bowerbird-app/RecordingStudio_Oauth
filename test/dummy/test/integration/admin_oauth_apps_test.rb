@@ -73,6 +73,8 @@ class AdminOauthAppsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "New app"
     assert_includes response.body, "Name"
     assert_includes response.body, "Redirect URLs"
+    assert_includes response.body, "Use https, or http on localhost, 127.0.0.1, or [::1]."
+    refute_includes response.body, "grokbot://"
     assert_includes response.body, "Secret"
     assert_includes response.body, "API"
     assert_includes response.body, "Create app"
@@ -96,6 +98,19 @@ class AdminOauthAppsTest < ActionDispatch::IntegrationTest
     assert token_fields["hidden"], "session token fields stay hidden until Token verification is on"
     assert_select "select[name='oauth_client[api_key]']"
     refute_includes response.body, "max-w-sm"
+  end
+
+  test "redirect URL help names configured custom schemes" do
+    previous = RecordingStudioOauth.configuration.allowed_custom_redirect_schemes.dup
+    RecordingStudioOauth.configuration.allowed_custom_redirect_schemes = %w[grokbot cursor]
+
+    get "/recording_studio_oauth/admin/oauth_clients/new"
+
+    assert_response :success
+    assert_includes response.body, "grokbot://"
+    assert_includes response.body, "cursor://"
+  ensure
+    RecordingStudioOauth.configuration.allowed_custom_redirect_schemes = previous
   end
 
   test "staff can create an operations app and see the named API" do

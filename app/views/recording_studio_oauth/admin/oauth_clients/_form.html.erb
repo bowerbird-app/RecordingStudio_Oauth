@@ -1,4 +1,11 @@
 <% show_secret = local_assigns.fetch(:show_secret, false) %>
+<% custom_redirect_schemes = RecordingStudioOauth.configuration.allowed_custom_redirect_schemes %>
+<% redirect_uris_help = if custom_redirect_schemes.empty?
+                          "One address per line. Use https, or http on localhost, 127.0.0.1, or [::1]."
+                        else
+                          extras = custom_redirect_schemes.map { |scheme| "#{scheme}://" }.join(" or ")
+                          "One address per line. Use https, or http on localhost, 127.0.0.1, or [::1], or #{extras}."
+                        end %>
 <% relay_hint = "When this is on, Connect uses the fixed callback on this host. After the person approves, we only send them to a return address that matches a pattern or an exact URL below." %>
 <% token_hint = "When this is on, this host can prove a channel session token with the fields below. Leave it off if this app does not check them." %>
 <% token_verification_on = if params[:oauth_client]&.key?(:token_verification)
@@ -30,7 +37,7 @@
     value: Array(@oauth_client.redirect_uris).join("\n"),
     rows: 4,
     required: true,
-    help_text: "One address per line. Use https, or http on localhost, 127.0.0.1, or [::1].",
+    help_text: redirect_uris_help,
     error: @oauth_client.errors[:redirect_uris].to_sentence.presence
   ) %>
 

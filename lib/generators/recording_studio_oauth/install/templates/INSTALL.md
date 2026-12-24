@@ -2,7 +2,7 @@ RecordingStudioOauth install complete.
 
 Next steps:
 
-1. Review config/initializers/recording_studio_oauth.rb and set any required options. `config.allow_registration` is the starting value for a new app. It starts off. `config.allow_self_registered_apps` lets MCP clients register themselves at `{mount}/register`. It starts off. `config.default_consent_role` is the starting Connect permission. It starts at `"view"`. Set a role name or `"highest"` to start higher; Connect still clamps to the person's Accessible role.
+1. Review config/initializers/recording_studio_oauth.rb and set any required options. `config.allow_registration` is the starting value for a new app. It starts off. `config.allow_self_registered_apps` lets MCP clients register themselves at `{mount}/register`. It starts off. `config.allowed_custom_redirect_schemes` lets staff-registered apps use extra callback schemes such as `%w[grokbot cursor]`. It starts empty. Self-registered apps stay on https and loopback http. Invalid or reserved schemes raise `ArgumentError` at boot. `config.default_consent_role` is the starting Connect permission. It starts at `"view"`. Set a role name or `"highest"` to start higher; Connect still clamps to the person's Accessible role.
 2. If you use environment-specific settings, create config/recording_studio_oauth.yml. A missing file leaves gem defaults. A file that exists but will not parse fails boot.
 3. Install the engine migrations with `bin/rails generate recording_studio_oauth:migrations`.
 4. Apply the migrations with `bin/rails db:migrate`.

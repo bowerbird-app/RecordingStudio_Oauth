@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.0] - 2026-12-24
+
+### Added
+- Hosts can set `config.allowed_custom_redirect_schemes` (default `[]`) so
+  staff-registered apps may save private-use desktop callbacks. Example:
+  `config.allowed_custom_redirect_schemes = %w[grokbot cursor]` for
+  `grokbot://mcp/oauth/callback` and
+  `cursor://anysphere.cursor-mcp/oauth/callback`. Connect authorize, approve,
+  and deny redirect to that exact URI.
+
+### Changed
+- Staff redirect URI validation still requires https or loopback http, plus
+  any host-configured custom schemes (case-insensitive). Self-registered
+  (DCR) apps stay on https and loopback http even when custom schemes are
+  configured. Fragments, userinfo, wildcard hosts, opaque URIs, and other
+  schemes stay rejected. Invalid or reserved scheme names raise
+  `ArgumentError` at boot.
+
+### Upgrade notes
+- No Oauth migration. Issued tokens, grants, and scopes stay the same.
+- Unconfigured hosts keep https and loopback http for staff saves. Set
+  `config.allowed_custom_redirect_schemes = %w[grokbot cursor]` only when
+  staff should register those desktop callbacks. Reserved schemes (`http`,
+  `https`, `javascript`, `data`, `file`, `vbscript`, `blob`, `about`) and
+  non-RFC 3986 names raise `ArgumentError`.
+- Staff Admin Redirect URLs help text names the configured schemes when the
+  list is not empty.
+- Hosts that already stored a legacy redirect list keep it until that list
+  changes.
+
 ## [0.29.0] - 2026-12-23
 
 ### Added
@@ -1210,6 +1240,7 @@ First release of the Recording Studio authorization server.
 - Flatpack `~> 0.1.144` so Site Settings `v0.1.0` can install
 - Site Settings `~> 0.1` / dummy tag `v0.1.0`. Dummy also pins Attachable `v0.5.1` because that gem requires it.
 
+[0.30.0]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.2...v0.28.0
 [0.27.2]: https://github.com/bowerbird-app/RecordingStudio_Oauth/compare/v0.27.1...v0.27.2
